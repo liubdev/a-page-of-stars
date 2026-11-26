@@ -1,459 +1,181 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ETERNITY | 星系存证</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>给你的一封星际情书</title>
   <style>
-    :root {
-      --accent-color: #ffffff;
-      --bg-dark: #000000;
-      --gold: #d4af37;
+    :root { --accent-color: #fff; --bg-dark: #000; --gold: #d4af37; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; min-height: 100%; background: var(--bg-dark); color: var(--accent-color); font-family: "Optima", "Cinzel", "Source Han Serif SC", serif; -webkit-tap-highlight-color: transparent; }
+    body { min-height: 100vh; overflow: hidden; }
+    #canvas-cosmos { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+    #bg-photo { position: fixed; inset: 0; background-size: cover; background-position: center; opacity: 0; z-index: 0; transition: opacity 4s ease; filter: blur(2px) brightness(.5); }
+    .overlay { position: relative; z-index: 2; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 32px 20px; background: radial-gradient(circle at center, rgba(30,30,50,.3), rgba(0,0,0,.8)); }
+    .stage { display: none; opacity: 0; transition: opacity 1.5s; text-align: center; z-index: 3; }
+    #stage-init { display: block; opacity: 1; cursor: pointer; }
+    .orb { width: 140px; height: 140px; border-radius: 50%; background: #fff; box-shadow: 0 0 80px 30px #fff; margin: 0 auto 50px; animation: breathe 5s infinite ease-in-out; }
+    @keyframes breathe { 0%,100% { transform: scale(1); box-shadow: 0 0 60px 20px #fff; opacity: .6; } 50% { transform: scale(1.08); box-shadow: 0 0 100px 40px #fff; opacity: 1; } }
+    #stage-proposal { width: min(500px, 100%); text-align: left; }
+    .typewriter-line { margin-bottom: 20px; font-size: 1.2rem; min-height: 1.6em; letter-spacing: 3px; line-height: 2; color: #ddd; }
+    #stage-memorial { width: 100%; min-height: calc(100vh - 64px); flex-direction: column; justify-content: center; align-items: center; }
+    .counter-label { letter-spacing: 6px; color: var(--gold); margin-bottom: 28px; font-size: .85rem; }
+    .main-timer { font-size: clamp(2.5rem, 9vw, 4.5rem); font-weight: 100; letter-spacing: -3px; color: #fff; text-shadow: 0 0 20px rgba(255,255,255,.5); white-space: nowrap; }
+    .main-timer span { font-size: 1rem; color: #aaa; margin: 0 8px; letter-spacing: 2px; }
+    #final-quote { margin-top: 28px; font-style: italic; color: #bbb; font-size: .95rem; }
+    .scroll-content { position: fixed; right: 4%; top: 50%; transform: translateY(-50%); width: min(300px, 28vw); max-height: 70vh; overflow-y: auto; padding: 20px; opacity: 0; transition: opacity 2s; mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent); z-index: 4; text-align: right; }
+    .scroll-content::-webkit-scrollbar { display: none; }
+    .story-card { margin-bottom: 42px; }
+    .story-date { color: var(--gold); letter-spacing: 2px; font-size: .8rem; margin-bottom: 8px; display: block; }
+    .story-text { font-size: 1rem; line-height: 1.8; color: #ddd; }
+    .btn-container { margin-top: 45px; display: flex; gap: 24px; opacity: 0; transition: opacity 1s; justify-content: center; }
+    .glass-btn { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.3); color: white; padding: 13px 38px; letter-spacing: 4px; cursor: pointer; backdrop-filter: blur(10px); transition: .3s; }
+    .glass-btn:hover { background: white; color: black; box-shadow: 0 0 30px rgba(255,255,255,.5); }
+    #no-btn { color: #aaa; transition: transform .3s; }
+    @media (max-width: 760px) {
+      body { overflow: auto; }
+      .overlay { min-height: 100vh; align-items: flex-start; }
+      #stage-memorial { min-height: 0; padding: 10vh 0 0; }
+      .scroll-content { position: relative; right: auto; top: auto; transform: none; width: 100%; max-width: 500px; max-height: 32vh; margin-top: 36px; text-align: center; }
+      .main-timer span { margin: 0 4px; }
     }
-
-    body,
-    html {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: var(--bg-dark);
-      color: var(--accent-color);
-      overflow: hidden;
-      font-family: "Optima", "Cinzel", "Source Han Serif SC", serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    #canvas-cosmos {
-      position: fixed;
-      top: 0;
-      left: 0;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    .overlay {
-      position: relative;
-      z-index: 10;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: radial-gradient(circle at center, rgba(30, 30, 50, 0.3) 0%, rgba(0, 0, 0, 0.8) 100%);
-    }
-
-    .stage {
-      display: none;
-      opacity: 0;
-      transition: 2s;
-      text-align: center;
-      z-index: 20;
-    }
-
-    /* --- 阶段：初始唤醒 (光球已还原并增强) --- */
-    #stage-init {
-      display: block;
-      opacity: 1;
-      cursor: pointer;
-    }
-
-    .orb {
-      width: 140px;
-      /* 还原原本宏伟的大小 */
-      height: 140px;
-      border-radius: 50%;
-      background: #fff;
-      /* 增强深邃的光晕效果 */
-      box-shadow: 0 0 80px 30px #fff;
-      margin: 0 auto 50px;
-      animation: breathe 5s infinite ease-in-out;
-    }
-
-    @keyframes breathe {
-
-      0%,
-      100% {
-        transform: scale(1);
-        box-shadow: 0 0 60px 20px #fff;
-        opacity: 0.6;
-      }
-
-      50% {
-        transform: scale(1.08);
-        box-shadow: 0 0 100px 40px #fff;
-        opacity: 1;
-      }
-    }
-
-    /* --- 阶段：表白叙事 --- */
-    #stage-proposal {
-      max-width: 500px;
-      text-align: left;
-      padding: 0 30px;
-    }
-
-    .typewriter-line {
-      margin-bottom: 25px;
-      font-size: 1.25rem;
-      min-height: 1.6em;
-      letter-spacing: 3px;
-      line-height: 2;
-      color: #ddd;
-    }
-
-    /* --- 阶段：永恒纪念 --- */
-    #stage-memorial {
-      width: 100%;
-      height: 100%;
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .counter-label {
-      letter-spacing: 10px;
-      color: var(--gold);
-      margin-bottom: 30px;
-      text-transform: uppercase;
-      font-size: 0.85rem;
-    }
-
-    .main-timer {
-      font-size: 4.5rem;
-      font-weight: 100;
-      letter-spacing: -3px;
-      color: #fff;
-      text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
-    }
-
-    .main-timer span {
-      font-size: 1.1rem;
-      color: #777;
-      margin: 0 10px;
-      letter-spacing: 3px;
-    }
-
-    /* --- 右侧滚动故事区 --- */
-    .scroll-content {
-      position: absolute;
-      right: 5%;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 300px;
-      max-height: 70vh;
-      overflow-y: auto;
-      padding: 20px;
-      opacity: 0;
-      transition: 3s ease;
-      mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
-      -webkit-mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
-      z-index: 30;
-      text-align: right;
-    }
-
-    .scroll-content::-webkit-scrollbar {
-      display: none;
-    }
-
-    .story-card {
-      margin-bottom: 60px;
-    }
-
-    .story-date {
-      color: var(--gold);
-      letter-spacing: 3px;
-      font-size: 0.8rem;
-      margin-bottom: 8px;
-      display: block;
-    }
-
-    .story-text {
-      font-size: 1rem;
-      line-height: 1.8;
-      color: #ccc;
-    }
-
-    @media (max-width: 1024px) {
-      .scroll-content {
-        position: relative;
-        right: auto;
-        top: auto;
-        transform: none;
-        width: 100%;
-        max-width: 500px;
-        margin-top: 50px;
-        text-align: center;
-        max-height: 300px;
-      }
-
-      .main-timer {
-        font-size: 3rem;
-      }
-    }
-
-    .btn-container {
-      margin-top: 60px;
-      display: flex;
-      gap: 40px;
-      opacity: 0;
-      transition: 2s;
-      justify-content: center;
-    }
-
-    .glass-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: white;
-      padding: 15px 50px;
-      letter-spacing: 5px;
-      cursor: pointer;
-      backdrop-filter: blur(10px);
-      transition: 0.5s;
-    }
-
-    .glass-btn:hover {
-      background: white;
-      color: black;
-      box-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
-    }
-
-    #no-btn {
-      transition: 0.3s;
-      color: #888;
-    }
-
-    #bg-photo {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-size: cover;
-      background-position: center;
-      opacity: 0;
-      z-index: 0;
-      transition: 8s ease;
-      filter: blur(2px) brightness(0.5);
-    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
 </head>
-
-<body onclick="createStarPop(event)">
-
-  <canvas id="canvas-cosmos"></canvas>
-  <div id="bg-photo"></div>
-
-  <div class="overlay">
-    <div id="stage-init" class="stage" onclick="awakenCosmos()">
-      <div class="orb"></div>
-      <p style="letter-spacing: 12px; font-weight: 100; font-size: 0.85rem; color: #aaa;">点击唤醒你的宇宙!!!</p>
-    </div>
-
-    <div id="stage-proposal" class="stage">
-      <div id="line1" class="typewriter-line"></div>
-      <div id="line2" class="typewriter-line"></div>
-      <div id="line3" class="typewriter-line"></div>
+<body>
+  <canvas id="canvas-cosmos" aria-hidden="true"></canvas>
+  <div id="bg-photo" aria-hidden="true"></div>
+  <main class="overlay">
+    <section id="stage-init" class="stage" role="button" tabindex="0" aria-label="点击唤醒">
+      <div class="orb" aria-hidden="true"></div>
+      <p id="wake-prompt" style="letter-spacing:8px;font-weight:100;font-size:.85rem;color:#ccc">点击唤醒你的宇宙</p>
+    </section>
+    <section id="stage-proposal" class="stage" aria-live="polite">
+      <div id="proposal-lines"></div>
       <div class="btn-container" id="proposal-btns">
-        <button class="glass-btn" onclick="acceptLove()">YES</button>
-        <button class="glass-btn" id="no-btn" onmouseover="dodgeNo()" onclick="dodgeNo()">NO</button>
+        <button class="glass-btn" id="yes-btn" type="button">YES</button>
+        <button class="glass-btn" id="no-btn" type="button">NO</button>
       </div>
-    </div>
-
-    <div id="stage-memorial" class="stage">
-      <span class="counter-label">Eternity Registry | 星系存证</span>
-      <div class="main-timer" id="timer-val">00<span>D</span>00<span>H</span>00<span>M</span>00<span>S</span></div>
-      <div id="final-quote" style="margin-top: 30px; font-style: italic; color: #999; font-size: 0.9rem;"></div>
-
-      <div class="scroll-content" id="story-scroll">
-        <div class="story-card">
-          <span class="story-date">2026.02.12</span>
-          <p class="story-text">第一次遇见你，宇宙的引力有了方向。</p>
-        </div>
-        <div class="story-card">
-          <span class="story-date">2026.02.17</span>
-          <p class="story-text">新年的钟声敲响，我发现我的愿望里全是你。</p>
-        </div>
-        <div class="story-card">
-          <span class="story-date">EVERY DAY</span>
-          <p class="story-text">想在每一个平凡的日子里，和你虚度光阴。</p>
-        </div>
-        <div style="height: 100px;"></div>
-      </div>
-    </div>
-  </div>
-
+    </section>
+    <section id="stage-memorial" class="stage">
+      <span class="counter-label" id="counter-label"></span>
+      <div class="main-timer" id="timer-val" role="timer" aria-live="off">00<span>D</span>00<span>H</span>00<span>M</span>00<span>S</span></div>
+      <div id="final-quote"></div>
+      <div class="scroll-content" id="story-scroll"></div>
+    </section>
+  </main>
+  <script src="config.js"></script>
   <script>
-    // --- Canvas 系统 ---
+    'use strict';
+    const CONFIG = window.LOVE_CONFIG || {};
     const canvas = document.getElementById('canvas-cosmos');
     const ctx = canvas.getContext('2d');
-    let stars = [], planets = [], meteors = [];
-
-    const COSMOS_CONF = {
-      starCount: 180, planetCount: 5, meteorRequestRate: 0.002,
-      colors: ['#fff', '#ffd700', '#87ceeb', '#ff6b6b', '#9b59b6']
+    let stars = [], planets = [], meteors = [], clockInterval;
+    const COSMOS = { starCount: 180, planetCount: 5, meteorRate: .002, colors: ['#fff', '#ffd700', '#87ceeb', '#ff6b6b', '#9b59b6'] };
+    const APP = {
+      title: CONFIG.title || '给你的一封星际情书',
+      togetherSince: CONFIG.togetherSince || '2026-02-12T00:00:00+08:00',
+      photoUrl: CONFIG.photoUrl || '',
+      lines: Array.isArray(CONFIG.lines) && CONFIG.lines.length ? CONFIG.lines : ['于万千星辰中，我捕捉到了你的光。', '原本荒芜的宇宙，因你的出现而有了引力。', '这一刻，我想邀请你共同命名余下的时光。'],
+      quotes: Array.isArray(CONFIG.quotes) && CONFIG.quotes.length ? CONFIG.quotes : ['“你是我所有浪漫的起源。”', '“星河滚烫，你是人间理想。”'],
+      stories: Array.isArray(CONFIG.stories) ? CONFIG.stories : [
+        { date: '2026.02.12', text: '第一次遇见你，宇宙的引力有了方向。' },
+        { date: '2026.02.17', text: '新年的钟声敲响，我发现我的愿望里全是你。' },
+        { date: 'EVERY DAY', text: '想在每一个平凡的日子里，和你虚度光阴。' }
+      ],
+      labels: { wake: CONFIG.wakePrompt || '点击唤醒你的宇宙', counter: CONFIG.counterLabel || 'Eternity Registry | 星系存证' }
     };
+    const STORAGE_KEY = 'love_page_accepted_v1';
 
-    function initCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-
+    function initCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     class Star {
-      constructor() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.size = Math.random() * 1.2; this.opacity = Math.random(); this.f = 1; }
-      draw() {
-        this.opacity += 0.01 * this.f;
-        if (this.opacity > 1 || this.opacity < 0.1) this.f *= -1;
-        ctx.fillStyle = `rgba(255,255,255,${this.opacity})`;
-        ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
-      }
+      constructor() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.size = Math.random() * 1.2; this.opacity = Math.random(); this.direction = 1; }
+      draw() { this.opacity += .01 * this.direction; if (this.opacity > 1 || this.opacity < .1) this.direction *= -1; ctx.fillStyle = `rgba(255,255,255,${this.opacity})`; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); }
     }
-
     class Planet {
-      constructor(i) {
-        this.r = 120 + i * 50; this.angle = Math.random() * Math.PI * 2;
-        this.speed = (0.0008 / (i + 1)) + 0.0005; this.color = COSMOS_CONF.colors[i % COSMOS_CONF.colors.length]; this.size = Math.random() * 5 + 2;
-      }
-      draw() {
-        this.angle += this.speed;
-        const x = canvas.width / 2 + Math.cos(this.angle) * this.r;
-        const y = canvas.height / 2 + Math.sin(this.angle) * this.r * 0.8;
-        ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(x, y, this.size, 0, Math.PI * 2); ctx.fill();
-      }
+      constructor(i) { this.radius = 120 + i * 50; this.angle = Math.random() * Math.PI * 2; this.speed = .0008 / (i + 1) + .0005; this.color = COSMOS.colors[i % COSMOS.colors.length]; this.size = Math.random() * 5 + 2; }
+      draw() { this.angle += this.speed; ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(canvas.width / 2 + Math.cos(this.angle) * this.radius, canvas.height / 2 + Math.sin(this.angle) * this.radius * .8, this.size, 0, Math.PI * 2); ctx.fill(); }
     }
-
     class Meteor {
-      constructor() { this.reset(); }
-      reset() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height * 0.3; this.l = Math.random() * 80 + 50; this.s = Math.random() * 10 + 5; this.a = 1; }
-      draw() {
-        this.x += this.s; this.y += this.s * 0.5; this.a -= 0.012;
-        ctx.strokeStyle = `rgba(255,255,255,${this.a})`;
-        ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(this.x, this.y); ctx.lineTo(this.x - this.l, this.y - this.l * 0.5); ctx.stroke();
-      }
+      constructor() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height * .3; this.length = Math.random() * 80 + 50; this.speed = Math.random() * 10 + 5; this.alpha = 1; }
+      draw() { this.x += this.speed; this.y += this.speed * .5; this.alpha -= .012; ctx.strokeStyle = `rgba(255,255,255,${this.alpha})`; ctx.beginPath(); ctx.moveTo(this.x, this.y); ctx.lineTo(this.x - this.length, this.y - this.length * .5); ctx.stroke(); }
     }
-
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      stars.forEach(s => s.draw());
-      if (Math.random() < COSMOS_CONF.meteorRequestRate) meteors.push(new Meteor());
-      meteors.forEach((m, i) => { m.draw(); if (m.a <= 0) meteors.splice(i, 1); });
-      planets.forEach(p => p.draw());
+      stars.forEach(star => star.draw());
+      if (Math.random() < COSMOS.meteorRate) meteors.push(new Meteor());
+      meteors = meteors.filter(meteor => { meteor.draw(); return meteor.alpha > 0; });
+      planets.forEach(planet => planet.draw());
       requestAnimationFrame(draw);
     }
-
-    // --- 业务逻辑 ---
-    const APP_CONF = {
-      // togetherMs 预设值已移除，改为动态获取当前时间
-      photoUrl: "https://images.unsplash.com/photo-1581012772199-6422d561245a?q=80&w=1920",
-      lines: ["于万千星辰中，我捕捉到了你的光。", "原本荒芜的宇宙，因你的出现而有了引力。", "这一刻，我想邀请你共同命名余下的时光。"],
-      finalQuotes: ["“你是我所有浪漫的起源。”", "“星河滚烫，你是人间理想。”"]
-    };
-
-    window.onload = () => {
-      initCanvas();
-      for (let i = 0; i < COSMOS_CONF.starCount; i++) stars.push(new Star());
-      for (let i = 0; i < COSMOS_CONF.planetCount; i++) planets.push(new Planet(i));
-      draw();
-      if (localStorage.getItem('site_status_v2') === 'eternal') enterStageMemorial(true);
-    };
-
-    function awakenCosmos() {
-      document.getElementById('stage-init').style.opacity = '0';
-      setTimeout(() => {
-        document.getElementById('stage-init').style.display = 'none';
-        const p = document.getElementById('stage-proposal'); p.style.display = 'block';
-        setTimeout(() => { p.style.opacity = 1; startProposal(); }, 50);
-      }, 1500);
-    }
-
-    async function startProposal() {
-      for (let i = 0; i < APP_CONF.lines.length; i++) {
-        await typeText(`line${i + 1}`, APP_CONF.lines[i]);
-      }
-      document.getElementById('proposal-btns').style.opacity = 1;
-    }
-
-    function typeText(id, text) {
-      return new Promise(res => {
-        let i = 0; const el = document.getElementById(id);
-        const inv = setInterval(() => {
-          el.innerText += text[i++];
-          if (i >= text.length) { clearInterval(inv); res(); }
-        }, 120);
+    function renderConfig() {
+      document.title = APP.title;
+      document.getElementById('wake-prompt').textContent = APP.labels.wake;
+      document.getElementById('counter-label').textContent = APP.labels.counter;
+      const lines = document.getElementById('proposal-lines');
+      APP.lines.forEach(text => { const line = document.createElement('div'); line.className = 'typewriter-line'; lines.appendChild(line); });
+      const story = document.getElementById('story-scroll');
+      APP.stories.forEach(item => {
+        const card = document.createElement('article'); card.className = 'story-card';
+        const date = document.createElement('span'); date.className = 'story-date'; date.textContent = item.date || '';
+        const text = document.createElement('p'); text.className = 'story-text'; text.textContent = item.text || '';
+        card.append(date, text); story.appendChild(card);
       });
+      if (APP.photoUrl) document.getElementById('bg-photo').style.backgroundImage = `url("${APP.photoUrl.replace(/["\\]/g, '')}")`;
     }
-
-    // --- 重点优化逻辑 ---
-    function acceptLove() {
-      localStorage.setItem('site_status_v2', 'eternal');
-
-      // 关键：点击 YES 的瞬时获取当前时间戳作为计时起点
-      const currentMs = new Date().getTime();
-      localStorage.setItem('together_ms_v2', currentMs);
-
-      document.getElementById('stage-proposal').style.opacity = 0;
-      setTimeout(() => enterStageMemorial(false), 2000);
+    function showStage(id) { document.querySelectorAll('.stage').forEach(stage => { stage.style.display = 'none'; stage.style.opacity = '0'; }); const stage = document.getElementById(id); stage.style.display = id === 'stage-memorial' ? 'flex' : 'block'; requestAnimationFrame(() => { stage.style.opacity = '1'; }); }
+    function awakenCosmos() { showStage('stage-proposal'); startProposal(); }
+    async function startProposal() {
+      const elements = document.querySelectorAll('.typewriter-line');
+      for (let lineIndex = 0; lineIndex < APP.lines.length; lineIndex++) {
+        const element = elements[lineIndex], text = APP.lines[lineIndex];
+        for (const char of text) { element.textContent += char; await new Promise(resolve => setTimeout(resolve, 75)); }
+      }
+      document.getElementById('proposal-btns').style.opacity = '1';
     }
-
-    function enterStageMemorial(isQuick) {
-      document.getElementById('stage-init').style.display = 'none';
-      document.getElementById('stage-proposal').style.display = 'none';
-      const mem = document.getElementById('stage-memorial');
-      mem.style.display = 'flex';
-      setTimeout(() => {
-        mem.style.opacity = 1;
-        setTimeout(() => { document.getElementById('story-scroll').style.opacity = 1; }, 1500);
-      }, 100);
-
-      const bg = document.getElementById('bg-photo');
-      bg.style.backgroundImage = `url(${APP_CONF.photoUrl})`;
-      bg.style.opacity = 0.35;
-      document.getElementById('final-quote').innerText = APP_CONF.finalQuotes[Math.floor(Math.random() * APP_CONF.finalQuotes.length)];
-
-      // 传入 false，代表点击后开始，不需要从 preset 读取过去时间
+    function acceptLove() { localStorage.setItem(STORAGE_KEY, 'yes'); enterMemorial(); }
+    function enterMemorial() {
+      showStage('stage-memorial');
+      document.getElementById('story-scroll').style.opacity = '1';
+      const background = document.getElementById('bg-photo'); background.style.opacity = APP.photoUrl ? '.35' : '0';
+      document.getElementById('final-quote').textContent = APP.quotes[Math.floor(Math.random() * APP.quotes.length)] || '';
       startClock();
     }
-
     function startClock() {
-      // 优先从 localStorage 读取，如果读取不到（比如刚点击 YES），则使用 APP_CONF.togetherMs(这里已被移除)
-      // 修正逻辑：点击 YES 时已经存入，所以这里一定能读取到准确的开始时间
-      const startMs = localStorage.getItem('together_ms_v2');
-      if (!startMs) return; // 安全检查
-
-      const el = document.getElementById('timer-val');
+      const startMs = new Date(APP.togetherSince).getTime();
+      const timer = document.getElementById('timer-val');
+      if (!Number.isFinite(startMs)) { timer.textContent = '请检查 config.js 中的 togetherSince 日期'; return; }
       function update() {
-        const diff = new Date().getTime() - startMs;
-        const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
-        const pad = n => n < 10 ? '0' + n : n;
-        el.innerHTML = `${pad(d)}<span>D</span>${pad(h)}<span>H</span>${pad(m)}<span>M</span>${pad(s)}<span>S</span>`;
+        const diff = Math.max(0, Date.now() - startMs);
+        const days = Math.floor(diff / 86400000), hours = Math.floor(diff % 86400000 / 3600000), minutes = Math.floor(diff % 3600000 / 60000), seconds = Math.floor(diff % 60000 / 1000);
+        const pad = value => String(value).padStart(2, '0');
+        timer.innerHTML = `${pad(days)}<span>D</span>${pad(hours)}<span>H</span>${pad(minutes)}<span>M</span>${pad(seconds)}<span>S</span>`;
       }
-      setInterval(update, 1000); update();
+      clearInterval(clockInterval); update(); clockInterval = setInterval(update, 1000);
     }
-
-    function dodgeNo() {
-      const btn = document.getElementById('no-btn');
-      btn.style.transform = `translate(${Math.random() * 160 - 80}px, ${Math.random() * 160 - 80}px) scale(0.8)`;
-      btn.innerText = "NO!";
-    }
-
-    function createStarPop(e) {
-      if (e.target.closest('#story-scroll')) return;
+    function dodgeNo() { const button = document.getElementById('no-btn'); button.style.transform = `translate(${Math.random() * 160 - 80}px, ${Math.random() * 120 - 60}px) scale(.8)`; button.textContent = 'NO!'; }
+    function createStarPop(event) {
+      if (event.target.closest('button, #story-scroll, #stage-init')) return;
       for (let i = 0; i < 6; i++) {
-        const p = document.createElement('div');
-        p.style.cssText = `position:fixed; left:${e.clientX}px; top:${e.clientY}px; width:3px; height:3px; background:#fff; border-radius:50%; z-index:99; transition:0.8s;`;
-        document.body.appendChild(p);
-        setTimeout(() => {
-          const a = Math.random() * Math.PI * 2; const d = Math.random() * 40 + 20;
-          p.style.transform = `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px) scale(0)`;
-          p.style.opacity = 0;
-        }, 10);
-        setTimeout(() => p.remove(), 800);
+        const particle = document.createElement('i'); particle.style.cssText = `position:fixed;left:${event.clientX}px;top:${event.clientY}px;width:3px;height:3px;background:#fff;border-radius:50%;z-index:9;transition:.8s;pointer-events:none`;
+        document.body.appendChild(particle);
+        setTimeout(() => { const angle = Math.random() * Math.PI * 2, distance = Math.random() * 40 + 20; particle.style.transform = `translate(${Math.cos(angle) * distance}px,${Math.sin(angle) * distance}px) scale(0)`; particle.style.opacity = '0'; }, 10);
+        setTimeout(() => particle.remove(), 850);
       }
     }
-    window.onresize = () => initCanvas();
+    document.getElementById('stage-init').addEventListener('click', awakenCosmos);
+    document.getElementById('stage-init').addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') awakenCosmos(); });
+    document.getElementById('yes-btn').addEventListener('click', acceptLove);
+    document.getElementById('no-btn').addEventListener('mouseenter', dodgeNo);
+    document.getElementById('no-btn').addEventListener('click', dodgeNo);
+    document.addEventListener('click', createStarPop);
+    window.addEventListener('resize', initCanvas);
+    renderConfig(); initCanvas();
+    for (let i = 0; i < COSMOS.starCount; i++) stars.push(new Star());
+    for (let i = 0; i < COSMOS.planetCount; i++) planets.push(new Planet(i));
+    draw();
+    if (localStorage.getItem(STORAGE_KEY) === 'yes') enterMemorial();
   </script>
 </body>
-
 </html>
