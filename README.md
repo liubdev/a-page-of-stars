@@ -1,39 +1,43 @@
-# 给你的一封星际情书
+# A Page of Stars
 
-一个无需构建工具的静态单页小项目：点击唤醒星空、阅读表白文字，并展示相识/相恋时长和你们的故事。适合部署到 GitHub Pages，也可以直接作为静态网页托管。
+A small, static love-letter page with six languages: Simplified Chinese, English, Japanese, Korean, French, and German. The page follows the browser language on first visit; visitors can switch languages at any time. Their choice is remembered in their browser.
 
-## 个性化配置
+## Customize
 
-打开 `config.js`，修改里面的 `window.LOVE_CONFIG`。常用字段：
+Edit `config.js`:
 
-- `togetherSince`：计时起点，使用 ISO 日期时间并写明时区，例如 `2024-05-20T13:14:00+08:00`。计时会从该时间开始累计，不再依赖访客点击 YES 的时间。
-- `stories`：故事列表，每项包含 `date` 和 `text`，可按需添加或删除。
-- `lines`：开场表白文字。
-- `quotes`：纪念页随机显示的寄语。
-- `photoUrl`：纪念页背景图片地址；设为空字符串即可关闭图片。
-- `title`、`wakePrompt`、`counterLabel`：页面标题和展示文案。
+- `togetherSince`: relationship start date in ISO format with timezone, e.g. `2024-05-20T13:14:00+08:00`.
+- `photoUrl`: optional background image URL; set it to `''` to disable.
+- `translations`: edit each language’s text, stories, and timer units. Add or remove story entries as needed.
+- `title`: optional title shared across all languages. Leave empty to use translated titles.
 
-页面 HTML 与配置分离，更新故事和日期时只需编辑 `config.js`。页面记忆“已接受”状态保存在当前浏览器的 localStorage；想重新体验开场时，在浏览器开发者工具 Console 执行：
+## Preview and publish
 
-```js
-localStorage.removeItem('love_page_accepted_v1');
-location.reload();
-```
+Open `index.html` directly, or run `python3 -m http.server 8000` and visit <http://localhost:8000>. To publish with GitHub Pages, choose the repository branch and root folder in **Settings → Pages**.
 
-## 本地预览
+## Privacy
 
-直接打开 `index.html` 即可预览。也可以在项目目录运行一个静态文件服务器：
+This is a static, client-side page. Language and the accepted state are stored in the visitor’s browser only. The public `config.js` is visible to everyone, so avoid publishing private or sensitive relationship details. Use images you own or have permission to use.
 
-```bash
-python3 -m http.server 8000
-```
+---
 
-然后访问 <http://localhost:8000>。
+# 给你的一页星河
 
-## 发布到 GitHub Pages
+一个无需构建工具的静态情书页面，支持简体中文、英语、日语、韩语、法语和德语。首次访问时会根据浏览器语言选择页面语言，也可以随时手动切换；选择会保存在当前浏览器。
 
-在仓库 Settings → Pages 中选择要发布的分支和目录（通常为根目录），保存后使用 GitHub 提供的站点地址访问。
+## 个性化
 
-## 开源与隐私提示
+编辑 `config.js`：
 
-这是纯前端页面，不会向项目作者的服务器发送访客输入或关系信息。公开仓库中的 `config.js` 会对所有人可见；发布前请确认愿意公开其中的日期、故事和图片链接。建议仅使用自己创作或已获授权的照片，并避免填写住址、电话等敏感信息。
+- `togetherSince`：相恋/相识起始时间，使用带时区的 ISO 格式，例如 `2024-05-20T13:14:00+08:00`。
+- `photoUrl`：可选背景图片地址；设为 `''` 可关闭。
+- `translations`：分别编辑各语言的文案、故事和计时单位；故事条目可以增删。
+- `title`：可选的全语言共用标题；留空时使用各语言标题。
+
+## 预览与发布
+
+直接打开 `index.html`，或运行 `python3 -m http.server 8000` 并访问 <http://localhost:8000>。发布到 GitHub Pages 时，在 **Settings → Pages** 选择要发布的分支和根目录。
+
+## 隐私
+
+项目是纯静态前端，语言偏好和接受状态只保存在访客自己的浏览器中。公开的 `config.js` 对所有人可见，请勿填写隐私或敏感信息；请使用自己拥有或获授权的图片。
