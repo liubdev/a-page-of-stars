@@ -1,6 +1,15 @@
 # A Page of Stars
 
-A small, static love-letter page with six languages: Simplified Chinese, English, Japanese, Korean, French, and German. The page follows the browser language on first visit; visitors can switch languages at any time. Their choice is remembered in their browser.
+**[Open the live page](https://liubdev.github.io/a-page-of-stars/)** · [简体中文](#给你的一页星河)
+
+A small, static love-letter page beneath an animated night sky. It supports Simplified Chinese, English, Japanese, Korean, French, and German, with automatic browser-language selection and a manual language switcher.
+
+## Features
+
+- A starry intro, a short love-letter sequence, and a live relationship timer.
+- Six languages: `zh-CN`, `en`, `ja`, `ko`, `fr`, and `de`.
+- Personalize the start date, background image, messages, quotes, and memories in `config.js`.
+- Static front end—no build step or server-side account required.
 
 ## Customize
 
@@ -8,36 +17,48 @@ Edit `config.js`:
 
 - `togetherSince`: relationship start date in ISO format with timezone, e.g. `2024-05-20T13:14:00+08:00`.
 - `photoUrl`: optional background image URL; set it to `''` to disable.
-- `translations`: edit each language’s text, stories, and timer units. Add or remove story entries as needed.
-- `title`: optional title shared across all languages. Leave empty to use translated titles.
+- `translations`: edit each language’s messages, stories, and timer units.
+- `title`: optional title shared across languages; leave empty for translated titles.
 
-## Preview and publish
+## Preview locally
 
-Open `index.html` directly, or run `python3 -m http.server 8000` and visit <http://localhost:8000>. To publish with GitHub Pages, choose the repository branch and root folder in **Settings → Pages**.
+Open `index.html`, or run a local static server:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then visit <http://localhost:8000>.
 
 ## Privacy
 
-This is a static, client-side page. Language and the accepted state are stored in the visitor’s browser only. The public `config.js` is visible to everyone, so avoid publishing private or sensitive relationship details. Use images you own or have permission to use.
+Language preference and the accepted state are stored in the visitor’s browser. Public repository configuration is visible to everyone, so avoid publishing private relationship details and use images you have permission to share.
 
 ---
 
 # 给你的一页星河
 
-一个无需构建工具的静态情书页面，支持简体中文、英语、日语、韩语、法语和德语。首次访问时会根据浏览器语言选择页面语言，也可以随时手动切换；选择会保存在当前浏览器。
+**[在线体验](https://liubdev.github.io/a-page-of-stars/)**
 
-## 个性化
+一个星空主题的静态情书页面，支持简体中文、英语、日语、韩语、法语和德语。首次访问时会根据浏览器语言选择，也可以手动切换。
 
-编辑 `config.js`：
+## 功能
 
-- `togetherSince`：相恋/相识起始时间，使用带时区的 ISO 格式，例如 `2024-05-20T13:14:00+08:00`。
-- `photoUrl`：可选背景图片地址；设为 `''` 可关闭。
-- `translations`：分别编辑各语言的文案、故事和计时单位；故事条目可以增删。
-- `title`：可选的全语言共用标题；留空时使用各语言标题。
+- 星空开场、表白文字和相恋时长计时。
+- 六种语言：`zh-CN`、`en`、`ja`、`ko`、`fr`、`de`。
+- 在 `config.js` 中修改纪念日、背景图片、文案、寄语和故事。
+- 无需构建工具，适合部署到 GitHub Pages。
 
-## 预览与发布
+## 本地预览
 
-直接打开 `index.html`，或运行 `python3 -m http.server 8000` 并访问 <http://localhost:8000>。发布到 GitHub Pages 时，在 **Settings → Pages** 选择要发布的分支和根目录。
+直接打开 `index.html`，或运行：
+
+```bash
+python3 -m http.server 8000
+```
+
+然后访问 <http://localhost:8000>。
 
 ## 隐私
 
-项目是纯静态前端，语言偏好和接受状态只保存在访客自己的浏览器中。公开的 `config.js` 对所有人可见，请勿填写隐私或敏感信息；请使用自己拥有或获授权的图片。
+语言偏好和接受状态只保存在访客自己的浏览器中。公开仓库中的配置对所有人可见，请勿填写敏感信息，并确保图片有权公开使用。
